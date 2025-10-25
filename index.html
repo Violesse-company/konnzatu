@@ -2,10 +2,16 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ジム混雑状況グラフ</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-  #chartContainer { width: 90%; max-width: 600px; margin: auto; }
+#chartContainer {
+  width: 95%;       /* 画面幅に合わせる */
+  max-width: 900px; /* 大きい画面でも最大幅 */
+  height: 50vh;     /* 高さを画面高さの50%に */
+  margin: auto;
+}
 </style>
 </head>
 <body>
@@ -74,6 +80,7 @@ function updateChartData() {
   chart.update();
 }
 
+
 // ===== Chart.js 初期化 =====
 const chart = new Chart(ctx, {
   type: 'bar',
@@ -92,6 +99,8 @@ const chart = new Chart(ctx, {
     plugins: { legend: { display: false } }
   }
 });
+
+
 
 // ===== 自動更新（3600秒ごとにチェック） =====
 updateChartData();
