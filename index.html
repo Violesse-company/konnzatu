@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ジム混雑状況グラフ</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  #chartContainer { width: 90%; max-width: 600px; margin: auto; }
+</style>
+</head>
+<body>
+<h1 style="text-align:center;">BURST LIMIT 混雑状況</h1>
+<div id="chartContainer">
+  <canvas id="crowdChart"></canvas>
+  <h2><p><span style="color: rgb(168, 161, 220);">1週間のデータを基本にグラフ化しています。実際の混雑状況と異なる場合があります。</span></p>
+</div>
+
+<script>
+// ===== データ（曜日ごと、13時〜0時） =====
+const hours = ["14時","15時","16時","17時","18時","19時","20時","21時","22時","23時","0時"];
+const weeklyNumbers = {
+  "土": [3,5,6,6,7,8,7,7,5,4,3],
+  "日": [4,5,6,6,7,6,5,4,4,4,0],
+  "月": [3,6,5,7,9,4,5,8,7,6,5],
+  "火": [5,4,6,5,7,6,5,8,6,5,4],
+  "水": [3,5,6,7,6,5,7,6,8,5,4],
+  "木": [4,6,7,8,7,6,5,7,6,5,4],
+  "金": [6,6,6,5,6,7,5,6,7,5,4]
+};
+
+// ===== 色分け（人数による混雑判定） =====
+function getColors(nums) {
+  return nums.map(n => {
+    if(n < 4) return "#4CAF50";       // 緑 = 空き
+    else if(n < 6) return "#FFC107"; // 黄 = 普通
+    else return "#F44336";            // 赤 = 混雑
+  });
+}
+
+// ===== Chart.js 初期化 =====
+const ctx = document.getElementById('crowdChart').getContext('2d');
+let currentNumbers = [];
+let currentDay = "";
+
+// ===== 現在の日と時間でデータを更新 =====
+function updateChartData() {
+  const now = new Date();
+  const hour = now.getHours();
+
+  // 曜日を取得（日=0〜土=6）
+  const weekdayNames = ["土","日","月","火","水","木","金"];
+  let today = weekdayNames[now.getDay()];
+
+  // 14時を過ぎたら次の日のデータに更新
+  if(hour >= 14) {
+    let nextDayIndex = (now.getDay() + 1) % 7;
+    today = weekdayNames[nextDayIndex];
+  }
+
+  // 更新が必要な場合のみ
+  if(currentDay !== today) {
+    currentDay = today;
+    currentNumbers = weeklyNumbers[currentDay];
+    chart.data.datasets[0].data = currentNumbers;
+  }
+
+  // 現在時間に対応するバーを青ハイライト
+  let currentHourIndex;
+  if(hour < 13) currentHourIndex = 0;
+  else if(hour > 23) currentHourIndex = hours.length - 1;
+
+  const colors = getColors(currentNumbers).map((c,i) => i === currentHourIndex ? "#2196F3" : c);
+  chart.data.datasets[0].backgroundColor = colors;
+  chart.update();
+}
+
+// ===== Chart.js 初期化 =====
+const chart = new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: hours,
+    datasets: [{
+      label: '人数',
+      data: currentNumbers,
+      backgroundColor: getColors(currentNumbers),
+      borderWidth: 1
+    }]
+  },
+  options: {
+    responsive: true,
+    scales: { y: { beginAtZero: true } },
+    plugins: { legend: { display: false } }
+  }
+});
+
+// ===== 自動更新（3600秒ごとにチェック） =====
+updateChartData();
+setInterval(updateChartData, 3600000);
+</script>
+</body>
+</html>
